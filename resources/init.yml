@@ -1,0 +1,11 @@
+resources:
+  jobs:
+    initialize:
+      name: ${bundle.target}-${bundle.name}-initialize
+      tasks:
+        - task_key: initialize
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/initialize.sql
+              source: WORKSPACE

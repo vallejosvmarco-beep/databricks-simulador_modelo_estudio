@@ -1,0 +1,13 @@
+resources:
+  pipelines:
+    gis_cim_adms:
+      name: ${bundle.target}-${bundle.name}-gis-cim-adms
+      catalog: ${var.catalog}
+      target: ${var.schema}
+      libraries:
+        - glob:
+            include: ../src/pipelines/gis_cim_adms/transformations/**
+      root_path: ../src/pipelines/gis_cim_adms
+      serverless: true
+      channel: CURRENT
+      continuous: false
