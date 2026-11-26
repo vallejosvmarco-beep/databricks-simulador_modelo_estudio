@@ -1,5 +1,5 @@
 bundle:
-  name: databricks-administrador_modelo_estudio
+  name: simulador_modelo
 
 include:
   - resources/*.yml
@@ -10,7 +10,7 @@ variables:
     default: workspace
   schema:
     description: Project schema to create
-    default: administrador_modelo_estudio
+    default: simulador_modelo
   warehouse_id:
     description: Existing SQL warehouse ID for initialization
     lookup:

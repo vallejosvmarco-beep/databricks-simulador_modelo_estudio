@@ -1,12 +1,9 @@
-"""Capa bronze: ingesta incremental (Auto Loader) de los archivos del laboratorio GIS -> CIM.
+"""Capa bronze: ingesta incremental (Auto Loader) de archivos del proyecto simulador_modelo."""
 
-Cada archivo XML (workspace ESRI interchange) o documento de conocimiento queda
-disponible como una fila con su contenido binario y metadatos.
-"""
 from pyspark import pipelines as dp
 
-LANDING = "/Volumes/workspace/administrador_modelo_estudio/landing"
-BRONZE = "workspace.administrador_modelo_estudio_bronze"
+LANDING = "/Volumes/workspace/simulador_modelo/landing"
+BRONZE = "workspace.simulador_modelo_bronze"
 
 
 @dp.table(name=f"{BRONZE}.st_xml_gis")
@@ -33,7 +30,7 @@ def st_xml_cim_adms():
 
 @dp.table(name=f"{BRONZE}.st_conocimiento")
 def st_conocimiento():
-    """Documentacion de conocimiento del laboratorio (PDFs, zips)."""
+    """Documentación de conocimiento del proyecto (PDFs, zips)."""
     return (
         spark.readStream.format("cloudFiles")
         .option("cloudFiles.format", "binaryFile")

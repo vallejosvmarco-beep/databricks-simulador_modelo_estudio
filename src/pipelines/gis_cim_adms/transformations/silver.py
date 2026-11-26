@@ -1,13 +1,11 @@
-"""Capa silver: parseo estructurado del laboratorio GIS -> CIM.
+"""Capa silver: parseo estructurado GIS → CIM/ADMS del proyecto simulador_modelo.
 
-- gis_dominios / gis_campos / gis_registros: del XML ESRI Workspace Interchange
-  (dominios codificados, definicion de feature classes y records posicionales).
-- cim_instancias: instancias RDF del XML CIM ADMS (clase, mRID, propiedades, referencias).
-- conocimiento_parseado: PDFs de conocimiento parseados con ai_parse_document.
+- gis_dominios / gis_campos / gis_registros: del XML ESRI Workspace Interchange.
+- cim_instancias: instancias RDF del XML CIM ADMS.
+- conocimiento_parseado: documentos del proyecto parseados con ai_parse_document.
 
-La geometria se captura en ambos formatos del interchange ESRI: binaria
-(esri:PolylineB -> GEOMETRIA_B64) y normalizada (esri:PolylineN/esri:PointN ->
-GEOMETRIA_PUNTOS, lista JSON [[x, y], ...]).
+La geometría se captura en ambos formatos del interchange ESRI:
+PolylineB binaria y PolylineN/PointN normalizada.
 """
 import io
 import json
@@ -24,8 +22,8 @@ from pyspark.sql.types import (
     StructType,
 )
 
-BRONZE = "workspace.administrador_modelo_estudio_bronze"
-SILVER = "workspace.administrador_modelo_estudio_silver"
+BRONZE = "workspace.simulador_modelo_bronze"
+SILVER = "workspace.simulador_modelo_silver"
 
 _RDF_ID = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}ID"
 _RDF_RESOURCE = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}resource"
@@ -86,13 +84,7 @@ def _dominios_de_fields(elem, seccion, out):
 
 
 def _parse_gis_dominios(content: bytes):
-    """Dominios codificados del XML ESRI Interchange.
-
-    Se capturan con su procedencia (seccion):
-    - 'workspace': bloque Domains del WorkspaceDefinition (campo=NULL)
-    - 'definicion': dominios inline en los Fields del DataElement
-    - 'datos': dominios inline repetidos en Data/Fields del WorkspaceData
-    """
+    """Dominios codificados del XML ESRI Interchange, con su procedencia."""
     root = ET.fromstring(content)
     out = []
     wd = _find_first(root, "WorkspaceDefinition")
@@ -152,10 +144,7 @@ def _parse_gis_campos(content: bytes):
 def _parse_gis_registros(content: bytes):
     """Records posicionales del WorkspaceData, un map campo->valor por record.
 
-    La geometria se captura en ambos formatos:
-    - esri:PolylineB (binaria base64) -> GEOMETRIA_B64
-    - esri:PolylineN / esri:PointN (normalizada, X/Y explicitos) -> GEOMETRIA_PUNTOS
-    ambas con GEOMETRIA_TIPO. El campo Shape queda a NULL en esos casos.
+    La geometría se captura como PolylineB binaria o PolylineN/PointN normalizada.
     """
     root = ET.fromstring(content)
     out = []
@@ -202,9 +191,6 @@ def _parse_gis_registros(content: bytes):
                     fila["GEOMETRIA_B64"] = (bytes_el.text or "").strip()
                     fila["GEOMETRIA_TIPO"] = v.get(_XSI_TYPE)
                 elif v.get(_XSI_TYPE) in ("esri:PolylineN", "esri:PointN"):
-                    # geometria normalizada: coordenadas X/Y explicitas en el XML
-                    # (PathArray -> PointArray -> PointN; el Extent usa XMin/YMin
-                    # y no colisiona con los X/Y de los puntos)
                     puntos = []
                     x_pend = None
                     for ch in v.iter():
@@ -224,7 +210,6 @@ def _parse_gis_registros(content: bytes):
 
 
 # ------------------------------------------------------- CIM ADMS (referencia)
-
 
 _NS_PREFIJOS = {
     "http://iec.ch/TC57/2017/CIM-schema-cim17v38#": "cim",

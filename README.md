@@ -1,22 +1,27 @@
-# Administrador Modelo Estudio — Databricks foundation
+# Simulador Modelo — Databricks
 
-Reusable GitHub template for a Unity Catalog landing volume and medallion schemas.
+Bundle de Databricks para el proyecto `simulador_modelo`. Prepara el esquema y los volúmenes de Unity Catalog, e incluye un pipeline GIS → CIM/ADMS.
 
-## Important
+## Configuración
 
-Free Edition capabilities and quotas vary. This template uses an **existing** catalog (`workspace` by default) and assumes permissions to create schemas and managed volumes. It does not create a catalog, compute, or warehouse. Databricks Asset Bundles deployment requires Databricks CLI authentication. A GitHub repository alone does not automatically deploy resources.
+El bundle usa el catálogo existente `workspace` por defecto y el esquema `simulador_modelo`. Puedes cambiar el catálogo mediante la variable `catalog` y el esquema mediante `schema`.
 
-## Recommended first-time setup (Free Edition)
+La inicialización crea los esquemas `simulador_modelo`, `simulador_modelo_bronze`, `simulador_modelo_silver` y `simulador_modelo_gold`, además de los volúmenes `landing`, `metadata` y `sandbox` dentro de `workspace.simulador_modelo`.
 
-1. Create a GitHub repository using this folder as a template.
-2. Open the repository in a Databricks Git folder, or import `src/initialize.py` into your workspace.
-3. Set `CATALOG` and `PROJECT` in the notebook, then run it using available compute.
-4. Upload source files to `/Volumes/<catalog>/<project>/landing/`.
-5. Ask your available Databricks AI coding assistant to create the ingestion pipeline and Delta tables. Genie is generally for querying data, not provisioning pipelines.
+## Inicialización con notebook
 
-## Bundle CLI path (where supported)
+Abre el repositorio en un Databricks Git folder, o importa `src/initialize.py` en tu workspace y ejecútalo con el compute disponible. Los valores predeterminados son:
 
-The bundle includes a SQL initialization job, but its SQL is an **example** with fixed `workspace.administrador_modelo_estudio` names. Edit `src/initialize.sql` to match your project before deployment. Set a valid existing SQL warehouse ID and authenticate the CLI:
+```python
+CATALOG = 'workspace'
+PROJECT = 'simulador_modelo'
+```
+
+Sube los archivos de origen a `/Volumes/workspace/simulador_modelo/landing/`.
+
+## Bundle CLI
+
+Se requiere un SQL warehouse existente y permisos para crear esquemas y volúmenes:
 
 ```bash
 databricks bundle validate --var warehouse_id=<SQL_WAREHOUSE_ID>
@@ -24,15 +29,13 @@ databricks bundle deploy --var warehouse_id=<SQL_WAREHOUSE_ID>
 databricks bundle run initialize --var warehouse_id=<SQL_WAREHOUSE_ID>
 ```
 
-`bundle deploy` deploys the job definition; `bundle run` executes initialization. The CLI route depends on an available SQL warehouse and permissions; the notebook route is the recommended fallback.
+El job `initialize` ejecuta `src/initialize.sql`. Para el pipeline GIS → CIM/ADMS, despliega y ejecuta el recurso de pipeline definido en `resources/pipeline.yml`.
 
-## Suggested AI prompt
+## Estructura
 
-Read CSV/Parquet files in `/Volumes/workspace/administrador_modelo_estudio/landing/`, infer schemas, create append-safe bronze Delta tables in `workspace.administrador_modelo_estudio_bronze`, track source filename and ingestion timestamp, quarantine malformed rows, and explain the generated pipeline before execution. Never delete landing files without approval.
-
-## Layout
-
-- `databricks.yml`: bundle settings
-- `resources/init.yml`: optional SQL initialization job
-- `src/initialize.py`: recommended Free Edition initialization notebook
-- `src/initialize.sql`: example SQL initialization script
+- `databricks.yml`: configuración del bundle y variables del proyecto.
+- `resources/init.yml`: job de inicialización SQL.
+- `resources/pipeline.yml`: pipeline GIS → CIM/ADMS.
+- `src/initialize.py`: inicialización desde notebook.
+- `src/initialize.sql`: inicialización SQL.
+- `src/pipelines/gis_cim_adms/transformations/`: transformaciones bronze, silver y gold.
